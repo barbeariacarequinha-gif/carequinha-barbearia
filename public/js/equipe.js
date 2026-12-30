@@ -27,7 +27,7 @@ function cabecaT() {
 }
 const menuG = (fecha, item, on) => `<button class="veu" data-a="${fecha}" aria-label="Fechar menu"></button><nav class="gav" aria-label="Menu"><div class="gv-l"><img src="img/icone.png" alt=""><span class="nm"><b>Carequinha</b><small>Barbearia</small></span></div><button class="gv-p" data-a="tperfis">${rosto(donoB(), 52)}<span><b>Carequinha Barbearia</b><small>Perfil de negócio</small></span></button><div class="gv-m">${MENU.map(x => `<button class="${on === x[0] ? 'on' : ''}" data-a="${item}" data-v="${x[0]}">${ic(x[1], 25)}${x[2]}</button>`).join('')}</div><button class="btn3" data-a="tpessoal">Voltar para o perfil pessoal</button></nav>`;
 const gaveta = () => papel() === 'func' ? '' : menuG('tmenu', 'tneg', pes() ? '' : aba());
-const abasT = () => pes() ? abasP().map(x => `<button class="${aba() === x[0] ? 'on' : ''}" data-a="ttab" data-v="${x[0]}">${x[1]}</button>`).join('') : '';
+const abasT = () => pes() ? abasP().map(x => `<button class="${aba() === x[0] ? 'on' : ''}" data-a="ttab" data-v="${x[0]}"${aba() === x[0] ? ' aria-current="page"' : ''}>${ic('n-' + x[0], 25)}<span>${x[1]}</span></button>`).join('') : '';
 
 /* ---------- indicadores ---------- */
 function mesR(k) { const h = hoje(), d = deIso(h), a = iso(new Date(d.getFullYear(), d.getMonth() + k, 1)), u = iso(new Date(d.getFullYear(), d.getMonth() + k + 1, 0)), b = k ? u : h, n = deIso(b).getDate(), a0 = iso(new Date(d.getFullYear(), d.getMonth() + k - 1, 1)), u0 = new Date(d.getFullYear(), d.getMonth() + k, 0), b0 = k ? iso(u0) : iso(new Date(u0.getFullYear(), u0.getMonth(), Math.min(n, u0.getDate()))); return { a, b, a0, b0 }; }
