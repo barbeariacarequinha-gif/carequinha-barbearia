@@ -76,6 +76,17 @@
     } catch (x) { console.error(x); S.falha = /fetch|network|load failed/i.test(x?.message || '') ? 'Sem internet' : 'Não consegui abrir a agenda'; pinta(''); }
   };
 
+  /* iPhone, app na Tela de Início: ele às vezes encurta a tela e deixa uma faixa vazia embaixo.
+     Se encurtou, a barra não precisa de folga extra. Se foi o teclado, faz ele medir a tela de novo. */
+  const salvo = navigator.standalone === true; let maior = 0, larg = 0;
+  const mede = () => { const topo = parseFloat(getComputedStyle(document.body).paddingTop) || 0; if (larg !== innerWidth) { larg = innerWidth; maior = 0; } maior = Math.max(maior, innerHeight);
+    if (salvo && innerHeight > innerWidth && topo > 0 && innerHeight <= screen.height - topo + 2) document.documentElement.style.setProperty('--pe', '0px'); else document.documentElement.style.removeProperty('--pe'); };
+  mede(); addEventListener('resize', mede);
+  if (salvo) document.addEventListener('focusout', () => setTimeout(() => {
+    if (document.activeElement?.matches('input,textarea,select') || innerHeight > maior - 5) return; const p = document.querySelector('.palco'), rola = [...document.querySelectorAll('#es,.folha')].map(e => [e, e.scrollTop]);
+    p.style.display = 'none'; void p.offsetHeight; p.style.display = ''; rola.forEach(([e, y]) => { e.scrollTop = y; }); mede();
+  }, 160));
+
   /* arrastar da esquerda pra direita volta uma tela */
   function gesto(raiz, volta, pode) {
     let x0, y0, dx = 0, el = null, on = false, morto = false;
