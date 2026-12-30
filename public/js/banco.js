@@ -8,7 +8,7 @@ const tudo = async (t, f = q => q) => {                 // o banco entrega de mi
 };
 const desde = () => { const d = agoraD(); return iso(new Date(d.getFullYear(), d.getMonth() - 2, 1)); };
 const TABS = {
-  equipe: q => q.order('ordem').order('id'), comissao_regra: q => q.order('barbeiro_id'), config: q => q.order('id'), servicos: q => q.order('ordem').order('id'), planos: q => q.order('ordem').order('id'), mensagens: q => q.order('ordem').order('id'), ofertas: q => q.order('criado_em').order('id'), chamados: q => q.gte('dia', soma(hoje(), -31)).order('dia').order('id'), feitos: null,
+  equipe: q => q.order('ordem').order('id'), comissao_regra: q => q.order('barbeiro_id'), config: q => q.order('id'), servicos: q => q.order('ordem').order('id'), planos: q => q.order('ordem').order('id'), mensagens: q => q.order('ordem').order('id'), ofertas: q => q.order('criado_em').order('id'), chamados: q => q.gte('dia', soma(hoje(), -31)).order('dia').order('id'), feitos: null, metas: q => q.order('id'), fotos_corte: q => q.order('criado_em', { ascending: false }).order('id'),
   produtos: q => q.order('nome').order('id'), clientes_resumo: q => q.order('nome').order('id'), assinaturas: q => q.order('criado_em', { ascending: false }).order('id'),
   agenda: q => q.gte('dia', desde()).order('dia').order('ini').order('id'), almoco_livre: q => q.gte('dia', desde()).order('dia').order('barbeiro_id'),
   movimentos: q => q.gte('dia', desde()).order('criado_em', { ascending: false }).order('id'), comissoes_pagas: q => q.order('pago_em').order('id')
@@ -18,7 +18,7 @@ async function atual(...ts) { const l = ts.length ? ts : Object.keys(TABS), r = 
 
 function monta() {                                      // tabelas do banco -> o jeito que as telas usam
   const B = BRUTO, regra = {}, nome = {}; B.comissao_regra.forEach(r => { regra[r.barbeiro_id] = r; }); Object.assign(HORA, B.config[0]?.horario); aplicaCor(B.config[0]?.cor);
-  S.feitos = B.feitos; S.ofe = B.ofertas.map(o => ({ id: o.id, svc: o.servico_id, quem: o.quem, dias: o.dias, txt: o.texto })); S.cham = {}; B.chamados.forEach(c => { S.cham[c.cliente_id + '|' + c.motivo] = c.dia; });
+  S.metas = {}; B.metas.forEach(m => { S.metas[m.barbeiro_id || 'casa'] = +m.valor; }); S.fot = {}; B.fotos_corte.forEach(f => { (S.fot[f.cliente_id] ||= []).push({ id: f.id, cid: f.cliente_id, p: f.barbeiro_id, arq: f.arquivo, dia: f.dia }); }); S.feitos = B.feitos; S.ofe = B.ofertas.map(o => ({ id: o.id, svc: o.servico_id, quem: o.quem, dias: o.dias, txt: o.texto })); S.cham = {}; B.chamados.forEach(c => { S.cham[c.cliente_id + '|' + c.motivo] = c.dia; });
   S.eq = B.equipe.map(e => ({ id: e.id, nome: e.nome, papel: e.funcao, papelA: e.papel, login: !!e.user_id, foto: e.foto || '', cCorte: +(regra[e.id]?.corte || 0), cPlano: +(regra[e.id]?.plano || 0), comissao: +(regra[e.id]?.corte || 0) + +(regra[e.id]?.plano || 0) > 0, almoco: e.almoco_ini == null ? null : [e.almoco_ini, e.almoco_fim], on: e.ativo }));
   S.svc = B.servicos.map(s => ({ id: s.id, nome: s.nome, cat: s.cat, preco: +s.preco, dur: s.dur, img: s.img || 'img/icone.png', on: s.ativo }));
   S.planos = B.planos.map(p => ({ id: p.id, nome: p.nome, preco: +p.preco, usos: p.usos, inc: p.inc, dias: p.dias, on: p.ativo }));
@@ -53,10 +53,23 @@ let canal, tEspera; const mudou = new Set();
 const QUEM = { clientes: ['clientes_resumo'], agenda: ['agenda', 'clientes_resumo', 'feitos'] };
 function aoVivo() {
   if (canal) SB.removeChannel(canal); canal = SB.channel('painel');
-  ['agenda', 'clientes', 'assinaturas', 'equipe', 'config', 'almoco_livre', 'produtos', 'movimentos', 'servicos', 'planos', 'comissoes_pagas', 'comissao_regra', 'ofertas', 'chamados'].forEach(t => canal.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => { (QUEM[t] || [t]).forEach(x => mudou.add(x)); clearTimeout(tEspera); tEspera = setTimeout(busca, 500); }));
+  ['agenda', 'clientes', 'assinaturas', 'equipe', 'config', 'almoco_livre', 'produtos', 'movimentos', 'servicos', 'planos', 'comissoes_pagas', 'comissao_regra', 'ofertas', 'chamados', 'metas', 'fotos_corte'].forEach(t => canal.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => { (QUEM[t] || [t]).forEach(x => mudou.add(x)); clearTimeout(tEspera); tEspera = setTimeout(busca, 500); }));
   canal.subscribe();
 }
 async function busca() {
   if (document.activeElement?.matches('input,textarea,select')) { tEspera = setTimeout(busca, 2000); return; }
   const l = [...mudou]; mudou.clear(); if (!l.length || !S.eu) return; try { await atual(...l); pinta(''); } catch { l.forEach(x => mudou.add(x)); }
+}
+
+/* fotos do corte: o balde é fechado, então cada foto precisa de um endereço que vence */
+const URLF = {}, pedindo = new Set();
+const urlF = arq => URLF[arq]?.ate > Date.now() ? URLF[arq].u : '';
+async function buscaFotos(cid) {
+  const l = (S.fot[cid] || []).map(f => f.arq).filter(a => !urlF(a)); if (!l.length || pedindo.has(cid)) return; pedindo.add(cid);
+  const { data } = await SB.storage.from('cortes').createSignedUrls(l, 21600).catch(() => ({})); data?.forEach(d => { if (d.signedUrl) URLF[d.path] = { u: d.signedUrl, ate: Date.now() + 18000000 }; });
+  setTimeout(() => pedindo.delete(cid), data ? 0 : 15000); if (data && S.t.sh && !document.activeElement?.matches('input,textarea,select')) pinta('');
+}
+async function guardaCorte(cid, blob) {
+  const arquivo = crypto.randomUUID() + '.jpg', up = await SB.storage.from('cortes').upload(arquivo, blob, { contentType: 'image/jpeg' }); if (up.error) throw up.error;
+  const { error } = await SB.from('fotos_corte').insert({ cliente_id: cid, arquivo }); if (error) { SB.storage.from('cortes').remove([arquivo]); throw error; } await atual('fotos_corte');
 }

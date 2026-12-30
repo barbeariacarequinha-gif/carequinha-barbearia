@@ -77,6 +77,13 @@ Object.assign(AT, {
   tofx: async v => { await grava(SB.from('ofertas').delete().eq('id', v).select('id'), 'ofertas'); feito('Oferta excluída'); },
   tcor: async v => { const antes = corAtual(); if (v === antes) return; aplicaCor(v); try { await grava(muda('config', 1, { cor: v }), 'config'); } catch (e) { aplicaCor(antes); throw e; } aviso('Cor trocada'); },
 
+  tmetaok: async () => {
+    const f = S.t.f, l = ['casa', ...S.eq.filter(temMeta).map(p => p.id)].map(k => ({ k, v: numero(f['m_' + k]), t: (f['m_' + k] || '').trim() })), ruim = l.find(x => x.t && !(x.v > 0)); if (ruim) return erro('Confira o valor', 'f-m_' + ruim.k);
+    for (const x of l) { const b = x.k === 'casa' ? null : x.k, j = BRUTO.metas.find(m => m.barbeiro_id === b); if (!x.t && !j) continue; const { error } = await (!x.t ? SB.from('metas').delete().eq('id', j.id) : j ? SB.from('metas').update({ valor: x.v }).eq('id', j.id) : SB.from('metas').insert({ barbeiro_id: b, valor: x.v })); if (error) throw error; }
+    await atual('metas'); feito('Meta salva');
+  },
+  tfotox: async v => { if (!S.t.f.certeza) { S.t.f.certeza = true; return; } const f = fotoId(v), d = S.t.sh.de?.sh; await grava(SB.from('fotos_corte').delete().eq('id', v).select('id'), 'fotos_corte'); SB.storage.from('cortes').remove([f.arq]).then(() => {}, () => {}); if (d) { S.t.sh = d; S.t.f = {}; } else abre('hist', f.cid); aviso('Foto apagada'); },
+
   /* equipe, horário e acesso */
   tprok: async v => {
     const f = S.t.f, corte = pct(f.cCorte), pl = pct(f.cPlano), novo = !v || !prof(v).login, dono = v && prof(v).papelA === 'dono', email = (f.email || '').trim().toLowerCase(); if (f.nome.trim().length < 2) return erro('Escreva o nome', 'f-nome'); if (corte === null) return erro('Coloque de 0 a 100', 'f-cCorte'); if (pl === null) return erro('Coloque de 0 a 100', 'f-cPlano');
