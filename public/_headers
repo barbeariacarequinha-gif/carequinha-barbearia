@@ -1,0 +1,10 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://snxtyxzgvizmnkjpmwdq.supabase.co; connect-src 'self' https://snxtyxzgvizmnkjpmwdq.supabase.co wss://snxtyxzgvizmnkjpmwdq.supabase.co; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Cache-Control: no-cache
+/img/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800

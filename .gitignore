@@ -1,0 +1,6 @@
+node_modules
+.wrangler
+.dev.vars
+.env*
+# tem os e-mails de login; ja foi aplicada no banco
+supabase/migrations/20261230050100_equipe.sql
