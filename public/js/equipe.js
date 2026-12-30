@@ -13,7 +13,7 @@ const seg = (l, v, a) => `<div class="seg">${l.map(([k, n]) => `<button class="$
 const segPer = () => seg(Object.entries(PER), S.t.per, 'tper');
 const barras = (l, uni) => { const m = Math.max(1, ...l.map(x => x.v)); return `<div class="bars" style="--n:${l.length}">${l.map(x => `<div title="${esc(x.t || x.l)}: ${uni ? din0(x.v) : x.v}"><i class="${x.on ? 'on' : ''}" style="--v:${Math.max(x.v ? .04 : .008, x.v / m).toFixed(3)}"></i><small>${x.l}</small></div>`).join('')}</div>`; };
 const cx = (h, c = '') => `<section class="cxa ${c}">${h}</section>`;
-const kpi = (n, v, s = '') => `<div class="cxa kp"><span>${n}</span><strong>${v}</strong>${s ? `<small>${s}</small>` : ''}</div>`;
+const kpi = (n, v, s = '') => `<div class="cxa kp"><span>${n}</span><strong ${String(v).length > 10 ? 'class="lg1"' : ''}>${v}</strong>${s ? `<small>${s}</small>` : ''}</div>`;
 const lg = s => `<span class="lg" style="width:${s}px;height:${s}px"><img src="img/icone.png" alt="" style="height:${Math.round(s * .66)}px"></span>`;
 const chave = (a, on, i, t, s) => `<button class="lin" data-a="${a}" aria-pressed="${on}">${ic(i, 25)}<span><b>${t}</b><small>${s}</small></span><i class="sw ${on ? 'on' : ''}"></i></button>`;
 
