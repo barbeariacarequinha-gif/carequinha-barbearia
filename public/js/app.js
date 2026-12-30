@@ -91,7 +91,7 @@
   const salvo = navigator.standalone === true; let maior = 0, larg = 0;
   const mede = () => { const topo = parseFloat(getComputedStyle(document.body).paddingTop) || 0; if (larg !== innerWidth) { larg = innerWidth; maior = 0; } maior = Math.max(maior, innerHeight);
     if (salvo && innerHeight > innerWidth && topo > 0 && innerHeight <= screen.height - topo + 2) document.documentElement.style.setProperty('--pe', '0px'); else document.documentElement.style.removeProperty('--pe'); };
-  mede(); addEventListener('resize', mede);
+  mede(); addEventListener('resize', mede); addEventListener('pageshow', mede); if (salvo) [300, 1000, 2500].forEach(t => setTimeout(mede, t));   // a tela cresce logo depois de abrir
   if (salvo) document.addEventListener('focusout', () => setTimeout(() => {
     if (document.activeElement?.matches('input,textarea,select') || innerHeight > maior - 5) return; const p = document.querySelector('.palco'), rola = [...document.querySelectorAll('#es,.folha')].map(e => [e, e.scrollTop]);
     p.style.display = 'none'; void p.offsetHeight; p.style.display = ''; rola.forEach(([e, y]) => { e.scrollTop = y; }); mede();

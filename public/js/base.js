@@ -30,6 +30,6 @@ const POSTE = (cl = '') => `<div class="poste ${cl}" aria-hidden="true"><i class
 const largoOn = () => matchMedia('(min-width:1000px)').matches;
 /* cor do app: vale para a barbearia toda e fica guardada no aparelho para a tela de entrar */
 const CORES = [['vermelho', 'Vermelho', '#c5231c'], ['laranja', 'Laranja', '#ee7a1d'], ['amarelo', 'Amarelo', '#f2b61d'], ['verde', 'Verde', '#177f49'], ['azul', 'Azul', '#2563d9'], ['roxo', 'Roxo', '#7a3fd1'], ['branco', 'Branco', '#ece7de']];
-function aplicaCor(c) { if (!CORES.some(x => x[0] === c)) c = 'vermelho'; document.documentElement.dataset.cor = c; if (!window.DEMO) try { localStorage.setItem('carequinha-cor', c); } catch { /* sem espaço */ } }
+function aplicaCor(c) { if (!CORES.some(x => x[0] === c)) c = 'vermelho'; document.documentElement.dataset.cor = c; document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--k12').trim() || '#070403'); if (!window.DEMO) try { localStorage.setItem('carequinha-cor', c); } catch { /* sem espaço */ } }
 const corAtual = () => document.documentElement.dataset.cor;
 { let c; try { c = localStorage.getItem('carequinha-cor'); } catch { /* bloqueado */ } aplicaCor(c); }
