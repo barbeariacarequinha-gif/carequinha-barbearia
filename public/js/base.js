@@ -14,6 +14,7 @@ const PATHS = { 'n-fila': '<rect x="3" y="4.5" width="18" height="16.500" rx="3.
   graf: '<path d="M5 20v-8M12 20V5M19 20v-11"/>', cx: '<path d="M4 7h16v12H4zM4 7l2-3h12l2 3M9.500 13h5"/>', aj: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', tv: '<rect x="3" y="5" width="18" height="12" rx="1.500"/><path d="M8.500 21h7"/>', pausa: '<path d="M9 6v12M15 6v12"/>', qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500H14zM17.500 17.500H20V20h-2.500z"/>', chave: '<circle cx="8" cy="15.500" r="4"/><path d="M11 12.500l8.500-8.500M16 7.500l3 3"/>', gente: '<circle cx="9" cy="8" r="3.300"/><path d="M2.500 20c.5-3.700 3-5.300 6.500-5.300s6 1.600 6.500 5.300M16 5a3.300 3.300 0 0 1 0 6.200M18 15c2 .6 3.200 2.200 3.500 5"/>'
 };
 Object.assign(PATHS, {
+  play: '<path d="M8 5.200v13.600a.8.8 0 0 0 1.200.7l11-6.800a.8.8 0 0 0 0-1.400l-11-6.800a.8.8 0 0 0-1.200.7z"/>', carteira: '<rect x="3" y="7" width="18" height="13" rx="2.600"/><path d="M5 7l10.500-3.500a1.500 1.500 0 0 1 2 1.400V7M16.500 13.500h.6"/>',
   time: '<circle cx="12" cy="8.500" r="3"/><path d="M6.500 19.500c.3-3.400 2.300-5 5.500-5s5.200 1.600 5.500 5M5.500 6.200a2.400 2.400 0 0 0-.300 4.600M18.500 6.200a2.400 2.400 0 0 1 .300 4.600M2.500 17.300c.1-1.900.9-3.200 2.400-3.800M21.500 17.300c-.1-1.900-.9-3.200-2.400-3.800"/>',
   engr: '<circle cx="12" cy="12" r="3.200"/><path d="M10.300 3.500h3.400l.5 2.400 1.700.7 2.100-1.400 2.400 2.400-1.400 2.100.7 1.700 2.400.5v3.400l-2.400.5-.7 1.700 1.400 2.100-2.400 2.400-2.100-1.400-1.700.7-.5 2.400h-3.400l-.5-2.400-1.700-.7L6 21.900l-2.400-2.400L5 17.400l-.7-1.700-2.400-.5v-3.400l2.400-.5L5 9.600 3.600 7.500 6 5.100l2.100 1.400 1.700-.7z" transform="translate(1.150 .200) scale(.904 .900)"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h10"/>', livro: '<path d="M12 6.500C10 5 7 5 3.500 5.500v13C7 18 10 18 12 19.500c2-1.500 5-1.500 8.500-1v-13C17 5 14 5 12 6.500zM12 6.500v13"/>', cubo: '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>',
@@ -29,6 +30,6 @@ const POSTE = (cl = '') => `<div class="poste ${cl}" aria-hidden="true"><i class
 const largoOn = () => matchMedia('(min-width:1000px)').matches;
 /* cor do app: vale para a barbearia toda e fica guardada no aparelho para a tela de entrar */
 const CORES = [['vermelho', 'Vermelho', '#c5231c'], ['laranja', 'Laranja', '#ee7a1d'], ['amarelo', 'Amarelo', '#f2b61d'], ['verde', 'Verde', '#177f49'], ['azul', 'Azul', '#2563d9'], ['roxo', 'Roxo', '#7a3fd1'], ['branco', 'Branco', '#ece7de']];
-function aplicaCor(c) { if (!CORES.some(x => x[0] === c)) c = 'vermelho'; document.documentElement.dataset.cor = c; try { localStorage.setItem('carequinha-cor', c); } catch { /* sem espaço */ } }
+function aplicaCor(c) { if (!CORES.some(x => x[0] === c)) c = 'vermelho'; document.documentElement.dataset.cor = c; if (!window.DEMO) try { localStorage.setItem('carequinha-cor', c); } catch { /* sem espaço */ } }
 const corAtual = () => document.documentElement.dataset.cor;
 { let c; try { c = localStorage.getItem('carequinha-cor'); } catch { /* bloqueado */ } aplicaCor(c); }
