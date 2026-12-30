@@ -1,14 +1,14 @@
 /* Painel da equipe. Dois perfis:
    pessoal (a fila de cada barbeiro) e negócio (menu lateral com a gestão). */
 'use strict';
-const MENU = [['ind', 'indic', 'Indicadores'], ['perfil', 'user', 'Perfil'], ['fila', 'agenda', 'Agenda'], ['cli', 'gente', 'Clientes'], ['svcs', 'livro', 'Catálogo'], ['inicio', 'casa', 'Início'], ['prods', 'cubo', 'Estoque'], ['vendas', 'cifrao', 'Vendas'], ['socios', 'giro', 'Assinaturas'], ['caixa', 'graf', 'Financeiro'], ['opor', 'alvo', 'Oportunidades'], ['cart', 'carteira', 'Carteira'], ['whats', 'zap', 'WhatsApp'], ['equipe', 'gente', 'Equipe'], ['plano', 'coroa', 'Plano'], ['config', 'engr', 'Configurações']];
+const MENU = [['inicio', 'casa', 'Início'], ['ind', 'indic', 'Indicadores'], ['perfil', 'user', 'Perfil'], ['fila', 'agenda', 'Agenda'], ['cli', 'gente', 'Clientes'], ['svcs', 'livro', 'Catálogo'], ['prods', 'cubo', 'Estoque'], ['vendas', 'cifrao', 'Vendas'], ['socios', 'giro', 'Assinaturas'], ['caixa', 'graf', 'Financeiro'], ['opor', 'alvo', 'Oportunidades'], ['cart', 'carteira', 'Carteira'], ['whats', 'zap', 'WhatsApp'], ['equipe', 'gente', 'Equipe'], ['plano', 'coroa', 'Plano'], ['config', 'engr', 'Configurações']];
 const PER = { hoje: 'Hoje', semana: '7 dias', mes: 'Este mês' };
 const papel = () => S.papel;
 const pes = () => papel() === 'func' || S.t.modo === 'pes';
 const euB = () => S.eq.find(p => p.id === S.eu) || S.eq[0];
 const donoB = () => S.eq.find(p => p.papelA === 'dono') || S.eq[0];
 const abasP = () => [['fila', 'Agenda'], ['pausa', 'Bloquear'], ['ganhos', euB().comissao ? 'Comissão' : 'Ganhos'], ['opor', 'Oportunidades']];
-const aba = () => { const l = pes() ? abasP() : MENU; return l.some(x => x[0] === S.t.tab) ? S.t.tab : l[0][0]; };
+const aba = () => { const l = pes() ? abasP() : MENU; return l.some(x => x[0] === S.t.tab) ? S.t.tab : pes() ? l[0][0] : 'ind'; };
 const seg = (l, v, a) => `<div class="seg">${l.map(([k, n]) => `<button class="${v === k ? 'on' : ''}" data-a="${a}" data-v="${k}" aria-pressed="${v === k}">${esc(n)}</button>`).join('')}</div>`;
 const segPer = () => seg(Object.entries(PER), S.t.per, 'tper');
 const barras = (l, uni) => { const m = Math.max(1, ...l.map(x => x.v)); return `<div class="bars" style="--n:${l.length}">${l.map(x => `<div title="${esc(x.t || x.l)}: ${uni ? din0(x.v) : x.v}"><i class="${x.on ? 'on' : ''}" style="--v:${Math.max(x.v ? .04 : .008, x.v / m).toFixed(3)}"></i><small>${x.l}</small></div>`).join('')}</div>`; };
