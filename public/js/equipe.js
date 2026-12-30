@@ -1,7 +1,13 @@
 /* Painel da equipe. Dois perfis:
    pessoal (a fila de cada barbeiro) e negócio (menu lateral com a gestão). */
 'use strict';
-const MENU = [['inicio', 'casa', 'Início'], ['ind', 'indic', 'Indicadores'], ['perfil', 'user', 'Perfil'], ['fila', 'agenda', 'Agenda'], ['cli', 'gente', 'Clientes'], ['svcs', 'livro', 'Catálogo'], ['prods', 'cubo', 'Estoque'], ['vendas', 'cifrao', 'Vendas'], ['socios', 'giro', 'Assinaturas'], ['caixa', 'graf', 'Financeiro'], ['opor', 'alvo', 'Oportunidades'], ['whats', 'zap', 'WhatsApp'], ['equipe', 'gente', 'Equipe'], ['plano', 'coroa', 'Plano'], ['config', 'engr', 'Configurações']];
+const GRUPOS = [
+  ['Operação', [['inicio', 'casa', 'Início'], ['fila', 'agenda', 'Agenda'], ['cli', 'gente', 'Clientes'], ['svcs', 'livro', 'Catálogo'], ['vendas', 'cifrao', 'Vendas'], ['prods', 'cubo', 'Estoque']]],
+  ['Gestão', [['caixa', 'graf', 'Financeiro'], ['equipe', 'time', 'Equipe'], ['socios', 'giro', 'Assinaturas'], ['ind', 'indic', 'Relatórios']]],
+  ['Crescimento', [['opor', 'alvo', 'Oportunidades'], ['whats', 'zap', 'WhatsApp']]],
+  ['Sistema', [['perfil', 'user', 'Perfil'], ['plano', 'coroa', 'Plano'], ['config', 'engr', 'Configurações']]]
+];
+const MENU = GRUPOS.flatMap(g => g[1]);
 const PER = { hoje: 'Hoje', semana: '7 dias', mes: 'Este mês' };
 const papel = () => S.papel;
 const pes = () => papel() === 'func' || S.t.modo === 'pes';
@@ -25,7 +31,7 @@ function cabecaT() {
   if (pes()) { const p = euB(); return `<header class="cp-h"><div>${papel() === 'dono' ? `<button class="ftm" data-a="tmenu" aria-label="Abrir menu">${rosto(p, 58)}<i>${ic('menu', 15)}</i></button>` : rosto(p, 58)}<button data-a="tperfis"><small>Carequinha Barbearia</small><strong>Olá, ${esc(p.nome)}<i></i></strong></button><button class="sairb" data-a="sairq">Sair</button></div>${aba() === 'fila' ? dias() : ''}</header>`; }
   return `<header class="cn-h"><button class="ham" data-a="tmenu" aria-label="Abrir menu">${ic('menu', 26)}</button><h1>${MENU.find(x => x[0] === aba())[2]}</h1><button class="neg" data-a="tperfis">${lg(38)}<b>Carequinha</b><i></i></button></header>`;
 }
-const menuG = (fecha, item, on) => `<button class="veu" data-a="${fecha}" aria-label="Fechar menu"></button><nav class="gav" aria-label="Menu"><div class="gv-l"><img src="img/icone.png" alt=""><span class="nm"><b>Carequinha</b><small>Barbearia</small></span></div><button class="gv-p" data-a="tperfis">${rosto(donoB(), 52)}<span><b>Carequinha Barbearia</b><small>Perfil de negócio</small></span></button><div class="gv-m">${MENU.map(x => `<button class="${on === x[0] ? 'on' : ''}" data-a="${x[0] === 'inicio' ? 'tpessoal' : item}" data-v="${x[0]}">${ic(x[1], 25)}${x[2]}</button>`).join('')}</div><button class="btn3" data-a="tpessoal">Voltar para o perfil pessoal</button></nav>`;
+const menuG = (fecha, item, on) => `<button class="veu" data-a="${fecha}" aria-label="Fechar menu"></button><nav class="gav" aria-label="Menu"><div class="gv-l"><img src="img/icone.png" alt=""><span class="nm"><b>Carequinha</b><small>Barbearia</small></span></div><button class="gv-p" data-a="tperfis">${rosto(donoB(), 52)}<span><b>Carequinha Barbearia</b><small>Perfil de negócio</small></span></button><div class="gv-m">${GRUPOS.map(([g, l]) => `<h2>${g}</h2>`+l.map(x => `<button class="${on === x[0] ? 'on' : ''}" data-a="${x[0] === 'inicio' ? 'tpessoal' : item}" data-v="${x[0]}">${ic(x[1], 25)}${x[2]}</button>`).join('')).join('')}</div><button class="btn3" data-a="tpessoal">Voltar para o perfil pessoal</button></nav>`;
 const gaveta = () => papel() === 'func' ? '' : menuG('tmenu', 'tneg', pes() ? '' : aba());
 const abasT = () => pes() ? abasP().map(x => `<button class="${aba() === x[0] ? 'on' : ''}" data-a="ttab" data-v="${x[0]}"${aba() === x[0] ? ' aria-current="page"' : ''}>${ic('n-' + x[0], 25)}<span>${x[1]}</span></button>`).join('') : '';
 
