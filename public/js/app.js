@@ -23,7 +23,7 @@
     if (fora) { if (S.view === 'fora' && antes.tv === 'fora') return; troca($('tv'), S.view === 'tv' ? telaTv() : S.view === 'fora' ? telaFora() : telaEspera(), S.view, 'tv', ''); return; } antes.tv = '';
     const dx0 = $('dias')?.scrollLeft, gv = $('dr').querySelector('.gv-m')?.scrollTop; $('eh').innerHTML = cabecaT(); $('eq').dataset.p = pes() ? 'pes' : 'neg'; troca($('es'), TE[aba()](), S.t.modo + aba() + (aba() === 'fila' ? S.t.dia || '' : ''), 't', sentido);
     if ($('dias')) $('dias').scrollLeft = dx0 ?? $('dhoje').offsetLeft - $('dhoje').offsetWidth - 9 - $('dias').offsetLeft; $('et').innerHTML = abasT(); $('dr').innerHTML = gaveta(); $('dr').classList.toggle('on', !!S.t.gav); const gm = $('dr').querySelector('.gv-m'); if (gv && gm) gm.scrollTop = gv;
-    if (S.t.sh && ['ficha', 'muda', 'avisa'].includes(S.t.sh.t) && !acha(S.t.sh.v)) S.t.sh = null; if (S.t.sh?.t === 'fim' && !S.cad[S.t.sh.v]) S.t.sh = null; if (S.t.sh?.t === 'feito' && !S.ag.some(x => x.id === S.t.sh.v)) S.t.sh = null;
+    if (S.t.sh && ['ficha', 'muda', 'avisa', 'oferece'].includes(S.t.sh.t) && !acha(S.t.sh.v)) S.t.sh = null; if (S.t.sh?.t === 'fim' && !S.cad[S.t.sh.v]) S.t.sh = null; if (S.t.sh?.t === 'feito' && !S.ag.some(x => x.id === S.t.sh.v)) S.t.sh = null;
     const sh = S.t.sh ? S.t.sh.t + S.t.sh.v : '', y = $('sh').querySelector('.folha')?.scrollTop, dt = $('sh').querySelector('details')?.open; $('sh').innerHTML = folha(); $('sh').classList.toggle('on', !!sh);
     if (sh && sh === antes.s) { const f = $('sh').querySelector('.folha'); f.classList.add('ja'); f.scrollTop = y || 0; const d = f.querySelector('details'); if (d && dt) d.open = true; } antes.s = sh;
   };

@@ -32,10 +32,11 @@ Object.assign(AT, {
   tbdiatodo: async () => { const { p, b, h } = blocoB(), dia = b.dia; if (!await bloqueia(p, dia, h[0], h[1], (b.mot || '').trim() || 'Dia inteiro')) return false; feito(cap(diaTxt(dia)) + ' bloqueado'); },
   tlibera: async v => { if (v.startsWith('al|')) { const [, dia, barbeiro_id] = v.split('|'); await grava(SB.from('almoco_livre').insert({ dia, barbeiro_id }), 'almoco_livre'); } else await grava(SB.from('agenda').delete().eq('id', v).select('id'), 'agenda'); feito('Horário liberado'); },
   talm: async v => { const p = prof(v); await grava(muda('equipe', v, p.almoco ? { almoco_ini: null, almoco_fim: null } : { almoco_ini: 720, almoco_fim: 780 }), 'equipe'); },
-  tcomeca: async v => { const n = pri(acha(v).cli); await grava(SB.rpc('iniciar_atendimento', { p_id: v }), 'agenda'); feito(n + ' está na cadeira'); },
-  tpaga: async forma => { const a = S.cad[S.t.sh.v], v = totP(a.svc); await grava(SB.rpc('finalizar_atendimento', { p_id: a.id, p_forma: v ? forma : null }), 'agenda', 'assinaturas', 'clientes_resumo'); feito(v ? din(v) + ' no caixa' : 'Descontado do plano'); },
+  tcomeca: async v => { const n = pri(acha(v).cli); const c = acha(v).cid; await grava(SB.rpc('iniciar_atendimento', { p_id: v }), 'agenda'); if (ofertasDe(c).length) abre('oferece', v); else feito(n + ' está na cadeira'); },
+  tofpoe: async v => { const n = svc(v).nome; if (await mudaServ(acha(S.t.sh.v), g => { g.svc.push(v); }) === false) return false; if (!ofertasDe(acha(S.t.sh.v).cid).length) S.t.sh = null; aviso(n + ' entrou no atendimento'); },
+  tpaga: async forma => { const a = S.cad[S.t.sh.v], v = totP(a.svc); await grava(SB.rpc('finalizar_atendimento', { p_id: a.id, p_forma: v ? forma : null }), 'agenda', 'assinaturas', 'clientes_resumo', 'feitos'); feito(v ? din(v) + ' no caixa' : 'Descontado do plano'); },
   tfaltou: async v => { await grava(SB.rpc('anotar_falta', { p_id: v }), 'agenda'); feito('Falta anotada'); },
-  tdesfaz: async v => { await grava(SB.rpc('desfazer_atendimento', { p_id: v }), 'agenda', 'assinaturas', 'clientes_resumo'); feito('Desfeito, voltou para marcado'); },
+  tdesfaz: async v => { await grava(SB.rpc('desfazer_atendimento', { p_id: v }), 'agenda', 'assinaturas', 'clientes_resumo', 'feitos'); feito('Desfeito, voltou para marcado'); },
   tdesm: async v => { const n = pri(acha(v).cli); await grava(SB.from('agenda').delete().eq('id', v).select('id'), 'agenda'); feito('Horário de ' + n + ' desmarcado'); },
   tmudaok: async v => { const a = acha(S.t.sh.v), f = S.t.f, dia = f.dia, p = f.p; await grava(muda('agenda', a.id, { dia, barbeiro_id: p, ini: +v }), 'agenda'); S.t.novo = a.id; S.t.dia = dia === hoje() ? null : dia; S.t.ver = p; feito(`${pri(a.cli)} passou para ${hm(+v)}`); },
   ttira: v => { const a = acha(S.t.sh.v); return mudaServ(a, g => { g.svc = g.svc.filter(i => i !== v); }); }, tpoe: v => mudaServ(acha(S.t.sh.v), g => { g.svc.push(v); }),
@@ -67,6 +68,14 @@ Object.assign(AT, {
   tapmovok: async v => { await grava(SB.from('movimentos').delete().eq('id', v).select('id'), 'movimentos'); feito('Lançamento apagado'); },
   tpgcom: async v => { const t = await grava(SB.rpc('pagar_comissao', { p_barbeiro: v, p_mes: hoje().slice(0, 7) }), 'comissoes_pagas', 'movimentos'); feito('Comissão de ' + din(+t) + ' paga e lançada'); },
   tmsgok: async v => { const texto = S.t.f.txt.trim(); if (texto.length < 5) return erro('A mensagem está vazia', 'f-txt'); await grava(muda('mensagens', v, { texto }), 'mensagens'); feito('Texto salvo'); },
+
+  tofok: async v => {
+    const f = S.t.f, dias = Math.round(numero(f.dias)), texto = f.txt.trim(); if (!f.svc.length) return erro('Escolha o que oferecer'); if (f.quem === 'tempo' && (dias < 7 || dias > 365)) return erro('Dias de 7 a 365', 'f-dias'); if (texto.length < 5) return erro('A mensagem está vazia', 'f-txt');
+    if (S.ofe.some(o => o.id !== v && o.svc === f.svc[0] && o.quem === f.quem)) return erro('Já existe uma oferta igual a essa'); const d = { servico_id: f.svc[0], quem: f.quem, dias: f.quem === 'tempo' ? dias : 30, texto };
+    await grava(v ? muda('ofertas', v, d) : SB.from('ofertas').insert(d).select('id'), 'ofertas'); feito('Oferta salva');
+  },
+  tofx: async v => { await grava(SB.from('ofertas').delete().eq('id', v).select('id'), 'ofertas'); feito('Oferta excluída'); },
+  tcor: async v => { const antes = corAtual(); if (v === antes) return; aplicaCor(v); try { await grava(muda('config', 1, { cor: v }), 'config'); } catch (e) { aplicaCor(antes); throw e; } aviso('Cor trocada'); },
 
   /* equipe, horário e acesso */
   tprok: async v => {

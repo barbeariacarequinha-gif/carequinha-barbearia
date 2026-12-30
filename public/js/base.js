@@ -14,6 +14,7 @@ const PATHS = { 'n-fila': '<rect x="3" y="4.5" width="18" height="16.500" rx="3.
   graf: '<path d="M5 20v-8M12 20V5M19 20v-11"/>', cx: '<path d="M4 7h16v12H4zM4 7l2-3h12l2 3M9.500 13h5"/>', aj: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', tv: '<rect x="3" y="5" width="18" height="12" rx="1.500"/><path d="M8.500 21h7"/>', pausa: '<path d="M9 6v12M15 6v12"/>', qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500H14zM17.500 17.500H20V20h-2.500z"/>', chave: '<circle cx="8" cy="15.500" r="4"/><path d="M11 12.500l8.500-8.500M16 7.500l3 3"/>', gente: '<circle cx="9" cy="8" r="3.300"/><path d="M2.500 20c.5-3.700 3-5.300 6.500-5.300s6 1.600 6.500 5.300M16 5a3.300 3.300 0 0 1 0 6.200M18 15c2 .6 3.200 2.200 3.500 5"/>'
 };
 Object.assign(PATHS, {
+  engr: '<circle cx="12" cy="12" r="3.200"/><path d="M10.300 3.500h3.400l.5 2.400 1.700.7 2.100-1.400 2.400 2.400-1.400 2.100.7 1.700 2.400.5v3.400l-2.400.5-.7 1.700 1.400 2.100-2.400 2.400-2.100-1.400-1.700.7-.5 2.400h-3.400l-.5-2.400-1.700-.7L6 21.900l-2.400-2.400L5 17.400l-.7-1.700-2.400-.5v-3.400l2.400-.5L5 9.600 3.600 7.500 6 5.100l2.100 1.400 1.700-.7z" transform="translate(1.150 .200) scale(.904 .900)"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h10"/>', livro: '<path d="M12 6.500C10 5 7 5 3.500 5.500v13C7 18 10 18 12 19.500c2-1.500 5-1.500 8.500-1v-13C17 5 14 5 12 6.500zM12 6.500v13"/>', cubo: '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>',
   cifrao: '<path d="M12 3v18M16.500 7.500C16 6 14.300 5.300 12 5.300c-2.600 0-4.500 1.200-4.500 3.200 0 4.500 9.200 2.300 9.200 6.900 0 2-2 3.300-4.700 3.300-2.500 0-4.400-1-4.900-2.700"/>', giro: '<path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3.500V8H15"/>',
   alvo: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.800"/><circle cx="12" cy="12" r="1"/>', carteira: '<path d="M4 7.500V18a2 2 0 0 0 2 2h14V8H5.500A1.500 1.500 0 0 1 4 6.500 1.500 1.500 0 0 1 5.500 5H17v3M16 14h1"/>', coroa: '<path d="M4 8l4 4 4-7 4 7 4-4-1.500 11h-13z"/>',
@@ -25,3 +26,8 @@ const ic = (n, s = 24) => `<svg class="ic" width="${s}" height="${s}" viewBox="0
 const rosto = (p, s = 52) => p.foto ? `<img class="rosto" src="${esc(p.foto)}" alt="" style="width:${s}px;height:${s}px">` : `<span class="rosto ini" style="width:${s}px;height:${s}px;font-size:${Math.round(s * .4)}px">${esc(p.nome[0].toUpperCase())}</span>`;
 const POSTE = (cl = '') => `<div class="poste ${cl}" aria-hidden="true"><i class="tp"></i><i class="vd"><b></b></i><i class="bs"></i></div>`;
 const largoOn = () => matchMedia('(min-width:1000px)').matches;
+/* cor do app: vale para a barbearia toda e fica guardada no aparelho para a tela de entrar */
+const CORES = [['vermelho', 'Vermelho', '#c5231c'], ['laranja', 'Laranja', '#ee7a1d'], ['amarelo', 'Amarelo', '#f2b61d'], ['verde', 'Verde', '#177f49'], ['azul', 'Azul', '#2563d9'], ['roxo', 'Roxo', '#7a3fd1'], ['branco', 'Branco', '#ece7de']];
+function aplicaCor(c) { if (!CORES.some(x => x[0] === c)) c = 'vermelho'; document.documentElement.dataset.cor = c; try { localStorage.setItem('carequinha-cor', c); } catch { /* sem espaço */ } }
+const corAtual = () => document.documentElement.dataset.cor;
+{ let c; try { c = localStorage.getItem('carequinha-cor'); } catch { /* bloqueado */ } aplicaCor(c); }

@@ -32,7 +32,7 @@ const diaCurto = s => { const d = deIso(s); return p2(d.getDate()) + '/' + p2(d.
 const numero = t => { const n = parseFloat(String(t ?? '').replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isFinite(n) ? n : 0; };
 const S = {
   view: 'abrindo', eqv: 'app', eu: null, papel: null, svc: [], eq: [], prod: [], uso: [], planos: [], plAss: {}, ass: [], ag: [], marc: [], cad: {}, livres: {}, mov: [], fech: {}, cl: [], msg: [], obs: {},
-  t: { tab: 'fila', modo: 'pes', gav: false, ver: null, dia: null, mes: 0, eqf: 'all', chamou: [], per: 'mes', prev: [], sh: null, f: {}, filtro: 'todos', filtroC: 'todos', q: '', qa: '', est: 'venda', b: {} }
+  t: { tab: 'fila', modo: 'pes', gav: false, ver: null, dia: null, mes: 0, eqf: 'all', per: 'mes', prev: [], sh: null, f: {}, filtro: 'todos', filtroC: 'todos', q: '', qa: '', est: 'venda', b: {} }
 };
 
 /* ---------- regras ---------- */
@@ -101,5 +101,12 @@ function extrato(per) {
   return r.sort((x, y) => x.dia < y.dia ? 1 : x.dia > y.dia ? -1 : (y.h ?? 9999) - (x.h ?? 9999));
 }
 const clientes = () => S.cl;
-function texto(id, v) { return (S.msg.find(x => x.id === id)?.txt || '').replace(/\{(\w+)\}/g, (t, k) => ({ nome: 'Rafael', dia: 'quinta, 14 de janeiro', hora: '16:00', barbeiro: 'Carequinha', ...v }[k] ?? t)); }
+/* ofertas: quem nunca fez o serviço, ou fez há mais tempo que o escolhido */
+const ultS = (cid, s) => S.feitos[cid]?.[s];
+const temS = (cid, s) => assDe(cid) && assDe(cid).vence >= hoje() && restam(assDe(cid)) > 0 && plano(assDe(cid).plano).inc.includes(s) || [...S.marc, ...Object.values(S.cad)].some(m => m && m.cid === cid && (m.svc.includes(s) || (m.plano && plano(m.plano).inc.includes(s))));
+const serveO = (o, cid) => { const d = ultS(cid, o.svc); return !!svc(o.svc)?.on && !temS(cid, o.svc) && (o.quem === 'nunca' ? !d : !!d && d < soma(hoje(), -o.dias)); };
+const ofertasDe = cid => S.ofe.filter(o => serveO(o, cid));
+const chamouHa = (cid, m, n) => { const d = S.cham[cid + '|' + m]; return !!d && d < hoje() && d > soma(hoje(), -n); };   // chamado há pouco sai da lista; o de hoje fica marcado
+const texto = (id, v) => troca1(S.msg.find(x => x.id === id)?.txt || '', v);
+function troca1(t0, v) { return t0.replace(/\{(\w+)\}/g, (t, k) => ({ nome: 'Rafael', dia: 'quinta, 14 de janeiro', hora: '16:00', barbeiro: 'Carequinha', ...v }[k] ?? t)); }
 const linkZap = (z, t) => 'https://wa.me/55' + dig(z) + '?text=' + encodeURIComponent(t);

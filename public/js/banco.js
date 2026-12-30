@@ -8,15 +8,17 @@ const tudo = async (t, f = q => q) => {                 // o banco entrega de mi
 };
 const desde = () => { const d = agoraD(); return iso(new Date(d.getFullYear(), d.getMonth() - 2, 1)); };
 const TABS = {
-  equipe: q => q.order('ordem').order('id'), comissao_regra: q => q.order('barbeiro_id'), config: q => q.order('id'), servicos: q => q.order('ordem').order('id'), planos: q => q.order('ordem').order('id'), mensagens: q => q.order('ordem').order('id'),
+  equipe: q => q.order('ordem').order('id'), comissao_regra: q => q.order('barbeiro_id'), config: q => q.order('id'), servicos: q => q.order('ordem').order('id'), planos: q => q.order('ordem').order('id'), mensagens: q => q.order('ordem').order('id'), ofertas: q => q.order('criado_em').order('id'), chamados: q => q.gte('dia', soma(hoje(), -31)).order('dia').order('id'), feitos: null,
   produtos: q => q.order('nome').order('id'), clientes_resumo: q => q.order('nome').order('id'), assinaturas: q => q.order('criado_em', { ascending: false }).order('id'),
   agenda: q => q.gte('dia', desde()).order('dia').order('ini').order('id'), almoco_livre: q => q.gte('dia', desde()).order('dia').order('barbeiro_id'),
   movimentos: q => q.gte('dia', desde()).order('criado_em', { ascending: false }).order('id'), comissoes_pagas: q => q.order('pago_em').order('id')
 };
-async function atual(...ts) { const l = ts.length ? ts : Object.keys(TABS), r = await Promise.all(l.map(t => tudo(t, TABS[t]))); l.forEach((t, i) => { BRUTO[t] = r[i]; }); monta(); }
+const feitosJa = async () => { const { data, error } = await SB.rpc('servicos_feitos'); if (error) throw error; return data || {}; };
+async function atual(...ts) { const l = ts.length ? ts : Object.keys(TABS), r = await Promise.all(l.map(t => t === 'feitos' ? feitosJa() : tudo(t, TABS[t]))); l.forEach((t, i) => { BRUTO[t] = r[i]; }); monta(); }
 
 function monta() {                                      // tabelas do banco -> o jeito que as telas usam
-  const B = BRUTO, regra = {}, nome = {}; B.comissao_regra.forEach(r => { regra[r.barbeiro_id] = r; }); Object.assign(HORA, B.config[0]?.horario);
+  const B = BRUTO, regra = {}, nome = {}; B.comissao_regra.forEach(r => { regra[r.barbeiro_id] = r; }); Object.assign(HORA, B.config[0]?.horario); aplicaCor(B.config[0]?.cor);
+  S.feitos = B.feitos; S.ofe = B.ofertas.map(o => ({ id: o.id, svc: o.servico_id, quem: o.quem, dias: o.dias, txt: o.texto })); S.cham = {}; B.chamados.forEach(c => { S.cham[c.cliente_id + '|' + c.motivo] = c.dia; });
   S.eq = B.equipe.map(e => ({ id: e.id, nome: e.nome, papel: e.funcao, papelA: e.papel, login: !!e.user_id, foto: e.foto || '', cCorte: +(regra[e.id]?.corte || 0), cPlano: +(regra[e.id]?.plano || 0), comissao: +(regra[e.id]?.corte || 0) + +(regra[e.id]?.plano || 0) > 0, almoco: e.almoco_ini == null ? null : [e.almoco_ini, e.almoco_fim], on: e.ativo }));
   S.svc = B.servicos.map(s => ({ id: s.id, nome: s.nome, cat: s.cat, preco: +s.preco, dur: s.dur, img: s.img || 'img/icone.png', on: s.ativo }));
   S.planos = B.planos.map(p => ({ id: p.id, nome: p.nome, preco: +p.preco, usos: p.usos, inc: p.inc, dias: p.dias, on: p.ativo }));
@@ -48,10 +50,10 @@ function motivo(e) {
 
 /* tempo real: o que um celular faz aparece nos outros e na TV */
 let canal, tEspera; const mudou = new Set();
-const QUEM = { clientes: ['clientes_resumo'], agenda: ['agenda', 'clientes_resumo'] };
+const QUEM = { clientes: ['clientes_resumo'], agenda: ['agenda', 'clientes_resumo', 'feitos'] };
 function aoVivo() {
   if (canal) SB.removeChannel(canal); canal = SB.channel('painel');
-  ['agenda', 'clientes', 'assinaturas', 'equipe', 'config', 'almoco_livre', 'produtos', 'movimentos', 'servicos', 'planos', 'comissoes_pagas', 'comissao_regra'].forEach(t => canal.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => { (QUEM[t] || [t]).forEach(x => mudou.add(x)); clearTimeout(tEspera); tEspera = setTimeout(busca, 500); }));
+  ['agenda', 'clientes', 'assinaturas', 'equipe', 'config', 'almoco_livre', 'produtos', 'movimentos', 'servicos', 'planos', 'comissoes_pagas', 'comissao_regra', 'ofertas', 'chamados'].forEach(t => canal.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => { (QUEM[t] || [t]).forEach(x => mudou.add(x)); clearTimeout(tEspera); tEspera = setTimeout(busca, 500); }));
   canal.subscribe();
 }
 async function busca() {
